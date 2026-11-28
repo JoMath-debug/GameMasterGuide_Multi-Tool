@@ -14,7 +14,7 @@
       <img src="tempicon.svg" alt="">
       <span class="site-brand-name">GM's Pub</span>
     </a>
-    <h1 class="page-context">Viewing <span>[Type]</span></h1>
+    <h1 class="page-context">Viewing <span id="item-type-display">[Type]</span></h1>
     <nav class="site-nav" aria-label="Item navigation">
       <a class="action-button action-button-primary" href="createitem.html">Edit Item</a>
       <a class="nav-link" href="viewcampaign.html">Exit</a>
@@ -23,24 +23,25 @@
   <main class="item-view-main">
     <section class="item-view-heading">
       <p class="section-kicker">SECTION 4: ITEM VIEW PAGE</p>
-      <h2>Title</h2>
+      <h2 id="item-title">Title</h2>
     </section>
     <div class="item-view-grid">
       <section class="document-viewer" aria-label="Document preview">
         <div class="viewer-toolbar">
-          <span>Document Preview</span>
+          <span id="document-label">Document Preview</span>
           <div class="zoom-controls" aria-label="Zoom controls">
             <button type="button" aria-label="Zoom out">-</button>
             <button type="button" aria-label="Zoom in">+</button>
           </div>
         </div>
-        <div class="document-preview">Document Preview</div>
+        <div class="document-preview" id="document-preview">Document Preview</div>
       </section>
       <aside class="selected-note">
-        <h3>Selected Note</h3>
-        <p>Select a note to view its details here.</p>
+        <h3>Item Note</h3>
+        <p id="item-note-content">No note available for this item.</p>
       </aside>
     </div>
   </main>
+  <script src="itemview.js" defer></script>
 </body>
 </html>

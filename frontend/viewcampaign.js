@@ -83,6 +83,7 @@ function loadCampaignItems() {
     items.forEach((item) => {
       const li = document.createElement("li");
       li.className = "item-card";
+      li.style.position = "relative";
 
       const previewDiv = document.createElement("div");
       previewDiv.className = "item-preview-placeholder";
@@ -115,6 +116,17 @@ function loadCampaignItems() {
       li.appendChild(titleEl);
       li.appendChild(typeEl);
 
+      // Create delete button
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "item-delete-btn";
+      deleteBtn.title = `Delete ${item.title}`;
+      deleteBtn.textContent = "✕";
+      deleteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteItem(item.id);
+      });
+      li.appendChild(deleteBtn);
+
       li.addEventListener("click", () => {
         viewItem(item);
       });
@@ -143,6 +155,20 @@ function getTypeIcon(type) {
 function viewItem(item) {
   localStorage.setItem("gmspub.selectedItem", JSON.stringify(item));
   window.location.href = "itemview.html";
+}
+
+function deleteItem(itemId) {
+  if (confirm("Are you sure you want to delete this item? This action cannot be undone.")) {
+    try {
+      let items = JSON.parse(localStorage.getItem(itemsStorageKey) || "[]");
+      items = items.filter((i) => i.id !== itemId);
+      localStorage.setItem(itemsStorageKey, JSON.stringify(items));
+      console.log("Item deleted:", itemId);
+      loadCampaignItems();
+    } catch (error) {
+      console.error("Error deleting item:", error);
+    }
+  }
 }
 
 loadCampaignItems();

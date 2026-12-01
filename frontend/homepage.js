@@ -1,6 +1,5 @@
 const campaignList = document.querySelector(".campaign-list");
 const emptyState = document.querySelector(".empty-state");
-const newCampaignButton = document.querySelector("a[href='viewcampaign.html']");
 
 console.log("homepage.js loaded");
 
@@ -25,6 +24,7 @@ function loadCampaigns() {
 
     campaigns.forEach((campaign) => {
       const li = document.createElement("li");
+      li.style.position = "relative";
       
       // Create link to campaign
       const link = document.createElement("a");
@@ -59,6 +59,18 @@ function loadCampaigns() {
       });
 
       li.appendChild(link);
+
+      // Create delete button
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "campaign-delete-btn";
+      deleteBtn.title = `Delete ${campaign.name}`;
+      deleteBtn.textContent = "✕";
+      deleteBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        deleteCampaign(campaign.id);
+      });
+
+      li.appendChild(deleteBtn);
       campaignList.appendChild(li);
     });
   } catch (error) {
@@ -76,48 +88,19 @@ function loadCampaign(campaign) {
   window.location.href = "viewcampaign.html";
 }
 
-function createNewCampaign() {
-  const campaignName = prompt("Enter campaign name:", "New Campaign");
-  
-  if (!campaignName || campaignName.trim() === "") {
-    return;
-  }
-
-  const name = campaignName.trim();
-
-  const campaign = {
-    id: Date.now().toString(),
-    name: name,
-    createdAt: new Date().toISOString(),
-  };
-
-  try {
-    // Get existing campaigns
-    const campaigns = JSON.parse(localStorage.getItem("gmspub.campaigns") || "[]");
-
-    // Add new campaign
-    campaigns.push(campaign);
-
-    // Save campaigns
-    localStorage.setItem("gmspub.campaigns", JSON.stringify(campaigns));
-
-    console.log("Campaign created:", campaign.name);
-
-    // Load the new campaign
-    loadCampaign(campaign);
-  } catch (error) {
-    console.error("Error creating campaign:", error);
-    alert("Failed to create campaign. Error: " + error.message);
+function deleteCampaign(campaignId) {
+  if (confirm("Are you sure you want to delete this campaign? This action cannot be undone.")) {
+    try {
+      let campaigns = JSON.parse(localStorage.getItem("gmspub.campaigns") || "[]");
+      campaigns = campaigns.filter((c) => c.id !== campaignId);
+      localStorage.setItem("gmspub.campaigns", JSON.stringify(campaigns));
+      console.log("Campaign deleted:", campaignId);
+      loadCampaigns();
+    } catch (error) {
+      console.error("Error deleting campaign:", error);
+    }
   }
 }
-
-// Add click handlers to "New Campaign" buttons
-document.querySelectorAll("a[href='viewcampaign.html']").forEach((button) => {
-  button.addEventListener("click", (e) => {
-    e.preventDefault();
-    createNewCampaign();
-  });
-});
 
 // Load campaigns on page load
 loadCampaigns();

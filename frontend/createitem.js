@@ -22,6 +22,7 @@ let bulletPoints = [];
 let editingBPIndex = -1;
 let isPlacementMode = false;
 let placementInProgress = false;
+let lastClickCoordinates = null;
 
 console.log("createitem.js loaded");
 console.log("Save button found:", saveButton);
@@ -61,37 +62,72 @@ function initializeForm() {
 // Initialize form on page load
 initializeForm();
 
-// Render bullet points list
+// Render bullet points list and visual markers on document
 function renderBulletPoints() {
   bulletPointsList.innerHTML = "";
   
   if (bulletPoints.length === 0) {
     bulletPointsList.innerHTML = '<div class="bullet-points-empty">No bullet points yet</div>';
-    return;
-  }
-
-  bulletPoints.forEach((bp, index) => {
-    const item = document.createElement("div");
-    item.className = "bullet-point-item";
-    
-    const text = document.createElement("span");
-    text.className = "bullet-point-text";
-    text.textContent = bp;
-    
-    const deleteBtn = document.createElement("button");
-    deleteBtn.className = "bullet-point-delete";
-    deleteBtn.type = "button";
-    deleteBtn.setAttribute("aria-label", "Delete bullet point");
-    deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>';
-    deleteBtn.addEventListener("click", (e) => {
-      e.preventDefault();
-      bulletPoints.splice(index, 1);
-      renderBulletPoints();
+  } else {
+    bulletPoints.forEach((bp, index) => {
+      const item = document.createElement("div");
+      item.className = "bullet-point-item";
+      
+      const text = document.createElement("span");
+      text.className = "bullet-point-text";
+      text.textContent = typeof bp === 'string' ? bp : bp.text;
+      
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "bullet-point-delete";
+      deleteBtn.type = "button";
+      deleteBtn.setAttribute("aria-label", "Delete bullet point");
+      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+      deleteBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        bulletPoints.splice(index, 1);
+        renderBulletPoints();
+      });
+      
+      item.appendChild(text);
+      item.appendChild(deleteBtn);
+      bulletPointsList.appendChild(item);
     });
-    
-    item.appendChild(text);
-    item.appendChild(deleteBtn);
-    bulletPointsList.appendChild(item);
+  }
+  
+  // Render visual markers on document
+  renderDocumentMarkers();
+}
+
+// Render visual bullet point markers on the document
+function renderDocumentMarkers() {
+  // Remove existing markers
+  const existingMarkers = workspacePreview.querySelectorAll(".bp-marker");
+  existingMarkers.forEach(marker => marker.remove());
+  
+  // Add new markers for each bullet point
+  bulletPoints.forEach((bp, index) => {
+    if (typeof bp === 'object' && bp.x !== undefined && bp.y !== undefined) {
+      const marker = document.createElement("div");
+      marker.className = "bp-marker";
+      marker.textContent = index + 1;
+      marker.style.left = bp.x + "px";
+      marker.style.top = bp.y + "px";
+      marker.setAttribute("data-index", index);
+      marker.setAttribute("title", bp.text);
+      
+      marker.addEventListener("click", (e) => {
+        e.stopPropagation();
+        editingBPIndex = index;
+        bpModalTitle.textContent = "Edit Bullet Point";
+        bpModalTextarea.value = bp.text;
+        bpModalSubmit.textContent = "Update";
+        bpModal.classList.add("active");
+        bpModalTextarea.focus();
+        bpModalTextarea.select();
+      });
+      
+      workspacePreview.appendChild(marker);
+    }
   });
 }
 
@@ -192,9 +228,26 @@ bpModalSubmit.addEventListener("click", (e) => {
   }
   
   if (editingBPIndex === -1) {
-    bulletPoints.push(text);
+    // Adding new bullet point with coordinates
+    const bulletPoint = {
+      text: text,
+      x: lastClickCoordinates?.x || 0,
+      y: lastClickCoordinates?.y || 0
+    };
+    bulletPoints.push(bulletPoint);
+    lastClickCoordinates = null;
   } else {
-    bulletPoints[editingBPIndex] = text;
+    // Updating existing bullet point
+    if (typeof bulletPoints[editingBPIndex] === 'string') {
+      // Migrate old format to new format
+      bulletPoints[editingBPIndex] = {
+        text: text,
+        x: 0,
+        y: 0
+      };
+    } else {
+      bulletPoints[editingBPIndex].text = text;
+    }
   }
   
   bpModal.classList.remove("active");
@@ -238,11 +291,20 @@ fileInput.addEventListener("change", (event) => {
   const setupContainer = () => {
     // Add click event listener
     previewContainer.addEventListener("click", (e) => {
-      // Don't trigger if clicking the remove button
-      if (e.target.closest(".remove-file-button")) {
+      // Don't trigger if clicking the remove button or a marker
+      if (e.target.closest(".remove-file-button") || e.target.classList.contains("bp-marker")) {
         return;
       }
-      if (isPlacementMode) {
+      
+      if (isPlacementMode && placementInProgress) {
+        // Capture coordinates relative to the container
+        const rect = previewContainer.getBoundingClientRect();
+        const containerRect = workspacePreview.getBoundingClientRect();
+        const x = e.clientX - containerRect.left;
+        const y = e.clientY - containerRect.top;
+        
+        lastClickCoordinates = { x, y };
+        
         exitPlacementMode();
         openAddBPModal();
       } else {

@@ -36,7 +36,9 @@ function loadItemData() {
       itemBulletPointsList.innerHTML = "";
       item.bulletPoints.forEach(bp => {
         const li = document.createElement("li");
-        li.textContent = bp;
+        // Handle both old string format and new object format
+        const text = typeof bp === 'string' ? bp : bp.text;
+        li.textContent = text;
         li.style.marginBottom = "8px";
         itemBulletPointsList.appendChild(li);
       });
@@ -65,6 +67,12 @@ function displayFilePreview(item) {
   documentPreview.innerHTML = "";
 
   if (item.fileData.startsWith("data:image")) {
+    const container = document.createElement("div");
+    container.style.position = "relative";
+    container.style.display = "inline-block";
+    container.style.maxWidth = "100%";
+    container.style.maxHeight = "100%";
+    
     const img = document.createElement("img");
     img.src = item.fileData;
     img.alt = `Preview of ${item.title}`;
@@ -73,7 +81,25 @@ function displayFilePreview(item) {
     img.style.objectFit = "contain";
     img.style.borderRadius = "4px";
     img.id = "preview-image";
-    documentPreview.appendChild(img);
+    
+    container.appendChild(img);
+    
+    // Add bullet point markers on the image
+    if (item.bulletPoints && item.bulletPoints.length > 0) {
+      item.bulletPoints.forEach((bp, index) => {
+        if (typeof bp === 'object' && bp.x !== undefined && bp.y !== undefined) {
+          const marker = document.createElement("div");
+          marker.className = "bp-marker";
+          marker.textContent = index + 1;
+          marker.style.left = bp.x + "px";
+          marker.style.top = bp.y + "px";
+          marker.setAttribute("title", bp.text);
+          container.appendChild(marker);
+        }
+      });
+    }
+    
+    documentPreview.appendChild(container);
     documentLabel.textContent = "Image Preview";
   } else if (item.fileData.startsWith("data:text")) {
     const textDiv = document.createElement("pre");

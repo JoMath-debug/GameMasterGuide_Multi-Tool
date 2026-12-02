@@ -234,6 +234,47 @@ fileInput.addEventListener("change", (event) => {
   const previewContainer = document.createElement("div");
   previewContainer.className = "file-preview-container annotatable";
 
+  // Helper function to set up the click handler and remove button
+  const setupContainer = () => {
+    // Add click event listener
+    previewContainer.addEventListener("click", (e) => {
+      // Don't trigger if clicking the remove button
+      if (e.target.closest(".remove-file-button")) {
+        return;
+      }
+      if (isPlacementMode) {
+        exitPlacementMode();
+        openAddBPModal();
+      } else {
+        enterPlacementMode();
+      }
+    });
+
+    // Create and add remove button
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-file-button";
+    removeButton.setAttribute("aria-label", "Remove file");
+    removeButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+    removeButton.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fileInput.value = "";
+      uploadedFile = null;
+      uploadedFileData = null;
+      workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
+      workspacePreview.classList.remove("interactive");
+      exitPlacementMode();
+    });
+
+    previewContainer.appendChild(removeButton);
+
+    // Add to workspace
+    workspacePreview.innerHTML = "";
+    workspacePreview.appendChild(previewContainer);
+    workspacePreview.classList.add("interactive");
+  };
+
   if (fileType.startsWith("image/")) {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -245,15 +286,7 @@ fileInput.addEventListener("change", (event) => {
           <p class="file-size">${fileSize} KB</p>
         </div>
       `;
-      // Make the container clickable
-      previewContainer.addEventListener("click", () => {
-        if (isPlacementMode) {
-          exitPlacementMode();
-          openAddBPModal();
-        } else {
-          enterPlacementMode();
-        }
-      });
+      setupContainer();
     };
     reader.readAsDataURL(file);
   } else if (fileType === "application/pdf") {
@@ -271,14 +304,7 @@ fileInput.addEventListener("change", (event) => {
         <p class="file-size">${fileSize} KB</p>
       </div>
     `;
-    previewContainer.addEventListener("click", () => {
-      if (isPlacementMode) {
-        exitPlacementMode();
-        openAddBPModal();
-      } else {
-        enterPlacementMode();
-      }
-    });
+    setupContainer();
   } else if (
     fileType === "text/plain" ||
     fileType === "application/json" ||
@@ -304,14 +330,7 @@ fileInput.addEventListener("change", (event) => {
           <p class="file-preview-text-content">${preview}${content.length > 200 ? "..." : ""}</p>
         </div>
       `;
-      previewContainer.addEventListener("click", () => {
-        if (isPlacementMode) {
-          exitPlacementMode();
-          openAddBPModal();
-        } else {
-          enterPlacementMode();
-        }
-      });
+      setupContainer();
     };
     reader.readAsText(file);
   } else {
@@ -329,36 +348,8 @@ fileInput.addEventListener("change", (event) => {
         <p class="file-size">${fileSize} KB</p>
       </div>
     `;
-    previewContainer.addEventListener("click", () => {
-      if (isPlacementMode) {
-        exitPlacementMode();
-        openAddBPModal();
-      } else {
-        enterPlacementMode();
-      }
-    });
+    setupContainer();
   }
-
-  const removeButton = document.createElement("button");
-  removeButton.type = "button";
-  removeButton.className = "remove-file-button";
-  removeButton.setAttribute("aria-label", "Remove file");
-  removeButton.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
-  removeButton.addEventListener("click", (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fileInput.value = "";
-    uploadedFile = null;
-    uploadedFileData = null;
-    workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
-    workspacePreview.classList.remove("interactive");
-    exitPlacementMode();
-  });
-
-  previewContainer.appendChild(removeButton);
-  workspacePreview.innerHTML = "";
-  workspacePreview.appendChild(previewContainer);
-  workspacePreview.classList.add("interactive");
 });
 
 // Save item functionality

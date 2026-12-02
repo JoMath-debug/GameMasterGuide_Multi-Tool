@@ -3,6 +3,8 @@ const itemTitleEl = document.querySelector("#item-title");
 const documentPreview = document.querySelector("#document-preview");
 const documentLabel = document.querySelector("#document-label");
 const itemNoteContent = document.querySelector("#item-note-content");
+const itemBulletPointsSection = document.querySelector("#item-bullet-points-section");
+const itemBulletPointsList = document.querySelector("#item-bullet-points-list");
 const zoomOutBtn = document.querySelector(".zoom-controls button:first-of-type");
 const zoomInBtn = document.querySelector(".zoom-controls button:last-of-type");
 
@@ -26,6 +28,20 @@ function loadItemData() {
       itemNoteContent.textContent = item.note;
     } else {
       itemNoteContent.textContent = "No note available for this item.";
+    }
+
+    // Display bullet points if they exist
+    if (item.bulletPoints && item.bulletPoints.length > 0) {
+      itemBulletPointsSection.style.display = "block";
+      itemBulletPointsList.innerHTML = "";
+      item.bulletPoints.forEach(bp => {
+        const li = document.createElement("li");
+        li.textContent = bp;
+        li.style.marginBottom = "8px";
+        itemBulletPointsList.appendChild(li);
+      });
+    } else {
+      itemBulletPointsSection.style.display = "none";
     }
 
     if (item.fileData) {
@@ -89,6 +105,7 @@ function showNoItemError() {
   documentPreview.innerHTML =
     '<p style="color: var(--muted); margin: 0;">No item data available. Please select an item from your campaign.</p>';
   itemNoteContent.textContent = "No item data available.";
+  itemBulletPointsSection.style.display = "none";
 }
 
 zoomOutBtn.addEventListener("click", () => {

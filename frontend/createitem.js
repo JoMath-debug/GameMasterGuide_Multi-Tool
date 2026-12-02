@@ -6,14 +6,25 @@ const itemTitleInput = document.querySelector("#item-title");
 const itemTypeSelect = document.querySelector("select[name='item-type']");
 const itemNoteTextarea = document.querySelector("#item-note");
 
+// Bullet Points Elements
+const addBPBtn = document.querySelector("#add-bp-btn");
+const editBPBtn = document.querySelector("#edit-bp-btn");
+const bulletPointsList = document.querySelector("#bullet-points-list");
+const bpModal = document.querySelector("#bp-modal");
+const bpModalTitle = document.querySelector("#bp-modal-title");
+const bpModalTextarea = document.querySelector("#bp-modal-textarea");
+const bpModalSubmit = document.querySelector("#bp-modal-submit");
+const bpModalCancel = document.querySelector("#bp-modal-cancel");
+
 let uploadedFile = null;
 let uploadedFileData = null;
+let bulletPoints = [];
+let editingBPIndex = -1;
 
 console.log("createitem.js loaded");
 console.log("Save button found:", saveButton);
-console.log("Title input found:", itemTitleInput);
-console.log("Type select found:", itemTypeSelect);
-console.log("Note textarea found:", itemNoteTextarea);
+console.log("Add BP button found:", addBPBtn);
+console.log("Edit BP button found:", editBPBtn);
 
 // Clear form for new item creation
 function clearForm() {
@@ -23,7 +34,10 @@ function clearForm() {
   fileInput.value = "";
   uploadedFile = null;
   uploadedFileData = null;
+  bulletPoints = [];
+  editingBPIndex = -1;
   workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
+  renderBulletPoints();
   console.log("Form cleared for new item creation");
 }
 
@@ -43,6 +57,120 @@ function initializeForm() {
 
 // Initialize form on page load
 initializeForm();
+
+// Render bullet points list
+function renderBulletPoints() {
+  bulletPointsList.innerHTML = "";
+  
+  if (bulletPoints.length === 0) {
+    bulletPointsList.innerHTML = '<div class="bullet-points-empty">No bullet points yet</div>';
+    return;
+  }
+
+  bulletPoints.forEach((bp, index) => {
+    const item = document.createElement("div");
+    item.className = "bullet-point-item";
+    
+    const text = document.createElement("span");
+    text.className = "bullet-point-text";
+    text.textContent = bp;
+    
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "bullet-point-delete";
+    deleteBtn.type = "button";
+    deleteBtn.setAttribute("aria-label", "Delete bullet point");
+    deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    deleteBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      bulletPoints.splice(index, 1);
+      renderBulletPoints();
+    });
+    
+    item.appendChild(text);
+    item.appendChild(deleteBtn);
+    bulletPointsList.appendChild(item);
+  });
+}
+
+// Open modal for adding bullet point
+addBPBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  editingBPIndex = -1;
+  bpModalTitle.textContent = "Add Bullet Point";
+  bpModalTextarea.value = "";
+  bpModalSubmit.textContent = "Add";
+  bpModal.classList.add("active");
+  bpModalTextarea.focus();
+});
+
+// Open modal for editing bullet point
+editBPBtn.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (bulletPoints.length === 0) {
+    alert("No bullet points to edit. Add one first!");
+    return;
+  }
+  
+  // Show dialog to select which bullet point to edit
+  const index = prompt("Enter bullet point number to edit (1-" + bulletPoints.length + "):");
+  if (index === null) return;
+  
+  const bpIndex = parseInt(index) - 1;
+  if (bpIndex < 0 || bpIndex >= bulletPoints.length) {
+    alert("Invalid bullet point number");
+    return;
+  }
+  
+  editingBPIndex = bpIndex;
+  bpModalTitle.textContent = "Edit Bullet Point";
+  bpModalTextarea.value = bulletPoints[bpIndex];
+  bpModalSubmit.textContent = "Update";
+  bpModal.classList.add("active");
+  bpModalTextarea.focus();
+});
+
+// Submit bullet point (add or update)
+bpModalSubmit.addEventListener("click", (e) => {
+  e.preventDefault();
+  const text = bpModalTextarea.value.trim();
+  
+  if (!text) {
+    alert("Please enter bullet point text");
+    bpModalTextarea.focus();
+    return;
+  }
+  
+  if (editingBPIndex === -1) {
+    // Add new
+    bulletPoints.push(text);
+  } else {
+    // Update existing
+    bulletPoints[editingBPIndex] = text;
+  }
+  
+  bpModal.classList.remove("active");
+  renderBulletPoints();
+});
+
+// Cancel modal
+bpModalCancel.addEventListener("click", (e) => {
+  e.preventDefault();
+  bpModal.classList.remove("active");
+});
+
+// Close modal when clicking outside
+bpModal.addEventListener("click", (e) => {
+  if (e.target === bpModal) {
+    bpModal.classList.remove("active");
+  }
+});
+
+// Close modal with Escape key
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && bpModal.classList.contains("active")) {
+    bpModal.classList.remove("active");
+  }
+});
 
 fileInput.addEventListener("change", (event) => {
   const file = event.target.files[0];
@@ -174,7 +302,7 @@ if (saveButton) {
     const note = itemNoteTextarea.value.trim();
     const fileName = uploadedFile ? uploadedFile.name : null;
 
-    console.log("Creating item:", { title, itemType, fileName });
+    console.log("Creating item:", { title, itemType, fileName, bulletPoints });
 
     const item = {
       id: Date.now().toString(),
@@ -183,6 +311,7 @@ if (saveButton) {
       note,
       fileName,
       fileData: uploadedFileData,
+      bulletPoints: [...bulletPoints],
       createdAt: new Date().toISOString(),
     };
 
@@ -211,7 +340,10 @@ if (saveButton) {
       fileInput.value = "";
       uploadedFile = null;
       uploadedFileData = null;
+      bulletPoints = [];
+      editingBPIndex = -1;
       workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
+      renderBulletPoints();
 
       // Redirect to campaign view
       console.log("Redirecting to campaign view...");
@@ -226,4 +358,5 @@ if (saveButton) {
 } else {
   console.error("Save button not found!");
 }
+
 

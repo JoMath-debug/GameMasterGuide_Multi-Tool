@@ -20,6 +20,8 @@ let uploadedFile = null;
 let uploadedFileData = null;
 let bulletPoints = [];
 let editingBPIndex = -1;
+let isPlacementMode = false;
+let placementInProgress = false;
 
 console.log("createitem.js loaded");
 console.log("Save button found:", saveButton);
@@ -36,8 +38,11 @@ function clearForm() {
   uploadedFileData = null;
   bulletPoints = [];
   editingBPIndex = -1;
+  isPlacementMode = false;
+  placementInProgress = false;
   workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
   workspacePreview.classList.remove("interactive");
+  workspacePreview.classList.remove("placement-mode");
   renderBulletPoints();
   console.log("Form cleared for new item creation");
 }
@@ -100,10 +105,53 @@ function openAddBPModal() {
   bpModalTextarea.focus();
 }
 
-// Add BP button click
+// Enter placement mode for adding bullet point
+function enterPlacementMode() {
+  isPlacementMode = true;
+  placementInProgress = true;
+  workspacePreview.classList.add("placement-mode");
+  
+  // Show instruction message
+  if (!workspacePreview.querySelector(".placement-instruction")) {
+    const instruction = document.createElement("div");
+    instruction.className = "placement-instruction";
+    instruction.textContent = "Click on the document to place a bullet point";
+    workspacePreview.appendChild(instruction);
+  }
+  
+  console.log("Entered placement mode - waiting for document click");
+}
+
+// Exit placement mode
+function exitPlacementMode() {
+  isPlacementMode = false;
+  placementInProgress = false;
+  workspacePreview.classList.remove("placement-mode");
+  
+  const instruction = workspacePreview.querySelector(".placement-instruction");
+  if (instruction) {
+    instruction.remove();
+  }
+  
+  console.log("Exited placement mode");
+}
+
+// Add BP button click - enter placement mode
 addBPBtn.addEventListener("click", (e) => {
   e.preventDefault();
-  openAddBPModal();
+  
+  if (!uploadedFile) {
+    alert("Please upload a file first!");
+    return;
+  }
+  
+  if (isPlacementMode) {
+    // If already in placement mode, cancel it
+    exitPlacementMode();
+  } else {
+    // Enter placement mode
+    enterPlacementMode();
+  }
 });
 
 // Edit BP button click
@@ -199,7 +247,12 @@ fileInput.addEventListener("change", (event) => {
       `;
       // Make the container clickable
       previewContainer.addEventListener("click", () => {
-        openAddBPModal();
+        if (isPlacementMode) {
+          exitPlacementMode();
+          openAddBPModal();
+        } else {
+          enterPlacementMode();
+        }
       });
     };
     reader.readAsDataURL(file);
@@ -219,7 +272,12 @@ fileInput.addEventListener("change", (event) => {
       </div>
     `;
     previewContainer.addEventListener("click", () => {
-      openAddBPModal();
+      if (isPlacementMode) {
+        exitPlacementMode();
+        openAddBPModal();
+      } else {
+        enterPlacementMode();
+      }
     });
   } else if (
     fileType === "text/plain" ||
@@ -247,7 +305,12 @@ fileInput.addEventListener("change", (event) => {
         </div>
       `;
       previewContainer.addEventListener("click", () => {
-        openAddBPModal();
+        if (isPlacementMode) {
+          exitPlacementMode();
+          openAddBPModal();
+        } else {
+          enterPlacementMode();
+        }
       });
     };
     reader.readAsText(file);
@@ -267,7 +330,12 @@ fileInput.addEventListener("change", (event) => {
       </div>
     `;
     previewContainer.addEventListener("click", () => {
-      openAddBPModal();
+      if (isPlacementMode) {
+        exitPlacementMode();
+        openAddBPModal();
+      } else {
+        enterPlacementMode();
+      }
     });
   }
 
@@ -284,6 +352,7 @@ fileInput.addEventListener("change", (event) => {
     uploadedFileData = null;
     workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
     workspacePreview.classList.remove("interactive");
+    exitPlacementMode();
   });
 
   previewContainer.appendChild(removeButton);

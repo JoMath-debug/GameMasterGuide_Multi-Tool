@@ -1,7 +1,22 @@
 const campaignList = document.querySelector(".campaign-list");
 const emptyState = document.querySelector(".empty-state");
+const newCampaignButtons = document.querySelectorAll('a[href="viewcampaign.html"]');
 
 console.log("homepage.js loaded");
+
+// Add click handlers to "New Campaign" buttons to clear selected campaign
+newCampaignButtons.forEach((btn) => {
+  btn.addEventListener("click", (e) => {
+    // For the "Create Campaign +" and "New Campaign" buttons (not campaign cards)
+    if (!btn.classList.contains("campaign-card")) {
+      e.preventDefault();
+      // Clear the selected campaign so we start fresh
+      localStorage.removeItem("gmspub.selectedCampaign");
+      localStorage.removeItem("gmspub.campaignName");
+      window.location.href = "viewcampaign.html";
+    }
+  });
+});
 
 function loadCampaigns() {
   try {

@@ -9,15 +9,28 @@ const campaignsStorageKey = "gmspub.campaigns";
 
 let currentCampaign = null;
 
-try {
-  const savedCampaignName = localStorage.getItem(campaignStorageKey);
-  if (savedCampaignName) {
-    campaignNameInput.value = savedCampaignName;
-    document.title = `Game Master Guide | ${savedCampaignName}`;
+// Initialize campaign form for new or existing campaign
+function initializeCampaignForm() {
+  const selectedCampaign = localStorage.getItem("gmspub.selectedCampaign");
+  
+  if (!selectedCampaign) {
+    // Creating new campaign - clear the form
+    campaignNameInput.value = "";
+    campaignNameStatus.textContent = "";
+    document.title = "Game Master Guide | Campaign";
+    console.log("Form cleared for new campaign creation");
+  } else {
+    // Editing existing campaign - populate with saved name
+    const savedCampaignName = localStorage.getItem(campaignStorageKey);
+    if (savedCampaignName) {
+      campaignNameInput.value = savedCampaignName;
+      document.title = `Game Master Guide | ${savedCampaignName}`;
+    }
   }
-} catch {
-  campaignNameStatus.textContent = "Campaign name storage is unavailable.";
 }
+
+// Initialize form on page load
+initializeCampaignForm();
 
 campaignNameForm.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -156,6 +169,20 @@ function viewItem(item) {
   localStorage.setItem("gmspub.selectedItem", JSON.stringify(item));
   window.location.href = "itemview.html";
 }
+
+// Add click handler to "New Item" links to clear selected item
+function setupNewItemButtons() {
+  const newItemButtons = document.querySelectorAll('a[href="createitem.html"]');
+  newItemButtons.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      // Clear the selected item so we start fresh
+      localStorage.removeItem("gmspub.selectedItem");
+    });
+  });
+}
+
+// Setup buttons on page load
+setupNewItemButtons();
 
 function deleteItem(itemId) {
   if (confirm("Are you sure you want to delete this item? This action cannot be undone.")) {

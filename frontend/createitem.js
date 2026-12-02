@@ -15,6 +15,35 @@ console.log("Title input found:", itemTitleInput);
 console.log("Type select found:", itemTypeSelect);
 console.log("Note textarea found:", itemNoteTextarea);
 
+// Clear form for new item creation
+function clearForm() {
+  itemTitleInput.value = "";
+  itemTypeSelect.value = "Map";
+  itemNoteTextarea.value = "";
+  fileInput.value = "";
+  uploadedFile = null;
+  uploadedFileData = null;
+  workspacePreview.innerHTML = '<p>File Preview / Workspace</p>';
+  console.log("Form cleared for new item creation");
+}
+
+// Check if editing an existing item or creating new
+function initializeForm() {
+  const selectedItem = localStorage.getItem("gmspub.selectedItem");
+  
+  if (!selectedItem) {
+    // Creating new item - clear the form
+    clearForm();
+  } else {
+    // Editing existing item - populate form with data
+    console.log("Loading existing item data");
+    // Note: Full edit functionality can be added here if needed
+  }
+}
+
+// Initialize form on page load
+initializeForm();
+
 fileInput.addEventListener("change", (event) => {
   const file = event.target.files[0];
   if (!file) return;

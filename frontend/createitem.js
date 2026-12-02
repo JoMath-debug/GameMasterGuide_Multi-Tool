@@ -16,6 +16,12 @@ const bpModalTextarea = document.querySelector("#bp-modal-textarea");
 const bpModalSubmit = document.querySelector("#bp-modal-submit");
 const bpModalCancel = document.querySelector("#bp-modal-cancel");
 
+// Marker Customization Elements
+const bpColorPicker = document.querySelector("#bp-color-picker");
+const colorPresets = document.querySelectorAll(".color-preset");
+const sizeOptions = document.querySelectorAll(".size-option");
+const shapeOptions = document.querySelectorAll(".shape-option");
+
 let uploadedFile = null;
 let uploadedFileData = null;
 let bulletPoints = [];
@@ -23,6 +29,9 @@ let editingBPIndex = -1;
 let isPlacementMode = false;
 let placementInProgress = false;
 let lastClickCoordinates = null;
+let currentMarkerColor = "#e74c3c";
+let currentMarkerSize = "medium";
+let currentMarkerShape = "circle";
 
 console.log("createitem.js loaded");
 console.log("Save button found:", saveButton);
@@ -109,11 +118,15 @@ function renderDocumentMarkers() {
     if (typeof bp === 'object' && bp.x !== undefined && bp.y !== undefined) {
       const marker = document.createElement("div");
       marker.className = "bp-marker";
-      marker.textContent = index + 1;
       marker.style.left = bp.x + "px";
       marker.style.top = bp.y + "px";
       marker.setAttribute("data-index", index);
       marker.setAttribute("title", bp.text);
+      
+      // Apply custom styling
+      marker.style.backgroundColor = bp.color || "#e74c3c";
+      marker.classList.add(bp.size || "medium");
+      marker.classList.add(bp.shape || "circle");
       
       marker.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -121,6 +134,16 @@ function renderDocumentMarkers() {
         bpModalTitle.textContent = "Edit Bullet Point";
         bpModalTextarea.value = bp.text;
         bpModalSubmit.textContent = "Update";
+        
+        // Set customization UI to current marker's values
+        bpColorPicker.value = bp.color || "#e74c3c";
+        currentMarkerColor = bp.color || "#e74c3c";
+        currentMarkerSize = bp.size || "medium";
+        currentMarkerShape = bp.shape || "circle";
+        
+        // Update active states
+        updateCustomizationUI();
+        
         bpModal.classList.add("active");
         bpModalTextarea.focus();
         bpModalTextarea.select();
@@ -137,9 +160,69 @@ function openAddBPModal() {
   bpModalTitle.textContent = "Add Bullet Point";
   bpModalTextarea.value = "";
   bpModalSubmit.textContent = "Add";
+  
+  // Reset to defaults for new marker
+  currentMarkerColor = "#e74c3c";
+  currentMarkerSize = "medium";
+  currentMarkerShape = "circle";
+  
+  updateCustomizationUI();
+  
   bpModal.classList.add("active");
   bpModalTextarea.focus();
 }
+
+// Update customization UI active states
+function updateCustomizationUI() {
+  // Update color picker
+  bpColorPicker.value = currentMarkerColor;
+  colorPresets.forEach(preset => {
+    preset.classList.toggle("active", preset.dataset.color === currentMarkerColor);
+  });
+  
+  // Update size selector
+  sizeOptions.forEach(option => {
+    option.classList.toggle("active", option.dataset.size === currentMarkerSize);
+  });
+  
+  // Update shape selector
+  shapeOptions.forEach(option => {
+    option.classList.toggle("active", option.dataset.shape === currentMarkerShape);
+  });
+}
+
+// Color picker change
+bpColorPicker.addEventListener("input", (e) => {
+  currentMarkerColor = e.target.value;
+  updateCustomizationUI();
+});
+
+// Color preset buttons
+colorPresets.forEach(preset => {
+  preset.addEventListener("click", (e) => {
+    e.preventDefault();
+    currentMarkerColor = preset.dataset.color;
+    updateCustomizationUI();
+  });
+});
+
+// Size options
+sizeOptions.forEach(option => {
+  option.addEventListener("click", (e) => {
+    e.preventDefault();
+    currentMarkerSize = option.dataset.size;
+    updateCustomizationUI();
+  });
+});
+
+// Shape options
+shapeOptions.forEach(option => {
+  option.addEventListener("click", (e) => {
+    e.preventDefault();
+    currentMarkerShape = option.dataset.shape;
+    updateCustomizationUI();
+  });
+});
 
 // Enter placement mode for adding bullet point
 function enterPlacementMode() {
@@ -228,11 +311,14 @@ bpModalSubmit.addEventListener("click", (e) => {
   }
   
   if (editingBPIndex === -1) {
-    // Adding new bullet point with coordinates
+    // Adding new bullet point with coordinates and styling
     const bulletPoint = {
       text: text,
       x: lastClickCoordinates?.x || 0,
-      y: lastClickCoordinates?.y || 0
+      y: lastClickCoordinates?.y || 0,
+      color: currentMarkerColor,
+      size: currentMarkerSize,
+      shape: currentMarkerShape
     };
     bulletPoints.push(bulletPoint);
     lastClickCoordinates = null;
@@ -243,10 +329,16 @@ bpModalSubmit.addEventListener("click", (e) => {
       bulletPoints[editingBPIndex] = {
         text: text,
         x: 0,
-        y: 0
+        y: 0,
+        color: currentMarkerColor,
+        size: currentMarkerSize,
+        shape: currentMarkerShape
       };
     } else {
       bulletPoints[editingBPIndex].text = text;
+      bulletPoints[editingBPIndex].color = currentMarkerColor;
+      bulletPoints[editingBPIndex].size = currentMarkerSize;
+      bulletPoints[editingBPIndex].shape = currentMarkerShape;
     }
   }
   

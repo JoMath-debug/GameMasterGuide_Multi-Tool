@@ -90,10 +90,15 @@ function displayFilePreview(item) {
         if (typeof bp === 'object' && bp.x !== undefined && bp.y !== undefined) {
           const marker = document.createElement("div");
           marker.className = "bp-marker";
-          marker.textContent = index + 1;
           marker.style.left = bp.x + "px";
           marker.style.top = bp.y + "px";
           marker.setAttribute("title", bp.text);
+          
+          // Apply custom styling
+          marker.style.backgroundColor = bp.color || "#e74c3c";
+          marker.classList.add(bp.size || "medium");
+          marker.classList.add(bp.shape || "circle");
+          
           container.appendChild(marker);
         }
       });

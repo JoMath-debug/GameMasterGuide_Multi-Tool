@@ -60,6 +60,44 @@
   <div class="bp-modal" id="bp-modal">
     <div class="bp-modal-content">
       <h3 id="bp-modal-title">Add Bullet Point</h3>
+      
+      <div class="bp-customization-panel">
+        <div class="bp-customization-group">
+          <label>Color</label>
+          <div class="color-picker">
+            <input type="color" id="bp-color-picker" value="#e74c3c" aria-label="Marker color">
+            <div class="color-presets">
+              <button type="button" class="color-preset" style="background: #e74c3c;" data-color="#e74c3c" aria-label="Red"></button>
+              <button type="button" class="color-preset" style="background: #3498db;" data-color="#3498db" aria-label="Blue"></button>
+              <button type="button" class="color-preset" style="background: #f39c12;" data-color="#f39c12" aria-label="Orange"></button>
+              <button type="button" class="color-preset" style="background: #27ae60;" data-color="#27ae60" aria-label="Green"></button>
+              <button type="button" class="color-preset" style="background: #9b59b6;" data-color="#9b59b6" aria-label="Purple"></button>
+              <button type="button" class="color-preset" style="background: #000000;" data-color="#000000" aria-label="Black"></button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="bp-customization-group">
+          <label>Size</label>
+          <div class="size-selector">
+            <button type="button" class="size-option" data-size="small" aria-label="Small">S</button>
+            <button type="button" class="size-option active" data-size="medium" aria-label="Medium">M</button>
+            <button type="button" class="size-option" data-size="large" aria-label="Large">L</button>
+          </div>
+        </div>
+        
+        <div class="bp-customization-group">
+          <label>Shape</label>
+          <div class="shape-selector">
+            <button type="button" class="shape-option active" data-shape="circle" aria-label="Circle" title="Circle">●</button>
+            <button type="button" class="shape-option" data-shape="square" aria-label="Square" title="Square">■</button>
+            <button type="button" class="shape-option" data-shape="diamond" aria-label="Diamond" title="Diamond">◆</button>
+            <button type="button" class="shape-option" data-shape="star" aria-label="Star" title="Star">★</button>
+            <button type="button" class="shape-option" data-shape="triangle" aria-label="Triangle" title="Triangle">▲</button>
+          </div>
+        </div>
+      </div>
+      
       <textarea id="bp-modal-textarea" placeholder="Enter bullet point text..." aria-label="Bullet point text"></textarea>
       <div class="bp-modal-buttons">
         <button id="bp-modal-cancel" type="button">Cancel</button>

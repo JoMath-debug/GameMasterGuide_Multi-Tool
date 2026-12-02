@@ -37,8 +37,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 16V4m0 0L7 9m5-5 5 5M5 15v4h14v-4" /></svg>
           <span class="visually-hidden">Upload File</span>
         </label>
-        <button class="tool-button" id="add-bp-btn" type="button">Add BP</button>
-        <button class="tool-button" id="edit-bp-btn" type="button">Edit BP</button>
       </aside>
       <section class="editor-workspace" aria-label="File preview and workspace">
         <label for="item-title">Title</label>
@@ -48,6 +46,16 @@
         </div>
         <div class="bullet-points-section" aria-label="Item bullet points">
           <h3>Bullet Points</h3>
+          <div class="bullet-input-group">
+            <input 
+              type="text" 
+              id="bullet-input" 
+              class="bullet-input" 
+              placeholder="Type a bullet point and press Enter or click Add"
+              aria-label="Add new bullet point"
+            />
+            <button id="add-bullet-btn" class="add-bullet-button" type="button">Add</button>
+          </div>
           <div class="bullet-points-list" id="bullet-points-list"></div>
         </div>
       </section>
@@ -57,15 +65,5 @@
       </aside>
     </form>
   </main>
-  <div class="bp-modal" id="bp-modal">
-    <div class="bp-modal-content">
-      <h3 id="bp-modal-title">Add Bullet Point</h3>
-      <textarea id="bp-modal-textarea" placeholder="Enter bullet point text..." aria-label="Bullet point text"></textarea>
-      <div class="bp-modal-buttons">
-        <button id="bp-modal-cancel" type="button">Cancel</button>
-        <button id="bp-modal-submit" class="bp-submit" type="button">Add</button>
-      </div>
-    </div>
-  </div>
 </body>
 </html>
